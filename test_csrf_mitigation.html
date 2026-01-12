@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSRF Attack Test (Should Fail)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>CSRF Attack Test</h1>
+    
+    <div class="warning">
+        <strong>⚠️ This attack should FAIL now!</strong><br>
+        The form below does NOT include a valid CSRF token, so it should be rejected.
+    </div>
+    
+    <div class="info">
+        <strong>Expected Result:</strong> "CSRF token validation failed" error message
+    </div>
+    
+    <!-- CSRF Attack Form WITHOUT CSRF Token -->
+    <form id="csrf_attack" method="POST" 
+          action="http://localhost:8080/Hotel-Management-System/admin/roombook.php" 
+          style="display:none;">
+        <!-- NO CSRF TOKEN HERE - This is the attack -->
+        <input type="text" name="Name" value="CSRF Attack Test">
+        <input type="email" name="Email" value="attack@test.com">
+        <input type="text" name="Country" value="India">
+        <input type="text" name="Phone" value="9999999999">
+        <input type="text" name="RoomType" value="Guest House">
+        <input type="text" name="Bed" value="Double">
+        <input type="text" name="NoofRoom" value="1">
+        <input type="text" name="Meal" value="Room only">
+        <input type="date" name="cin" value="2025-02-10">
+        <input type="date" name="cout" value="2025-02-11">
+        <input type="submit" name="guestdetailsubmit" value="submit">
+    </form>
+    
+    <button onclick="document.getElementById('csrf_attack').submit();" style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">
+        Execute CSRF Attack (Should Fail)
+    </button>
+    
+    <script>
+        console.log("CSRF Attack Form - No CSRF token included");
+        console.log("This attack should be blocked by CSRF protection");
+    </script>
+</body>
+</html>
+

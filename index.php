@@ -1,6 +1,9 @@
 <?php
+require_once __DIR__ . '/includes/security_headers.php';
+require_once __DIR__ . '/includes/session_config.php';
+startSecureSession();
 include 'config.php';
-session_start();
+require_once __DIR__ . '/includes/csrf.php';
 
 function prepareAndExecute($conn, $sql, $params)
 {
@@ -70,6 +73,11 @@ function prepareAndExecute($conn, $sql, $params)
                 <!-- User Login -->
                 <?php
                 if (isset($_POST['user_login_submit'])) {
+                    // CSRF validation for user login
+                    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+                        die("CSRF token validation failed");
+                    }
+
                     $email = $_POST['Email'];
                     $password = $_POST['Password'];
                     $sql = "SELECT * FROM signup WHERE Email = ? AND Password = BINARY ?";
@@ -77,6 +85,7 @@ function prepareAndExecute($conn, $sql, $params)
                     $result = $stmt->get_result();
 
                     if ($result->num_rows > 0) {
+                        session_regenerate_id(true); // Prevent session fixation
                         $_SESSION['usermail'] = $email;
                         header("Location: home.php");
                         exit();
@@ -86,6 +95,7 @@ function prepareAndExecute($conn, $sql, $params)
                 }
                 ?>
                 <form class="user_login authsection active" id="userlogin" action="" method="POST">
+                    <?php echo getCSRFField(); ?>
                     <div class="form-floating">
                         <input type="text" class="form-control" name="Username" placeholder=" ">
                         <label for="Username">Username</label>
@@ -107,6 +117,11 @@ function prepareAndExecute($conn, $sql, $params)
                 <!-- Employee Login -->
                 <?php
                 if (isset($_POST['Emp_login_submit'])) {
+                    // CSRF validation for staff login
+                    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+                        die("CSRF token validation failed");
+                    }
+
                     $email = $_POST['Emp_Email'];
                     $password = $_POST['Emp_Password'];
                     $sql = "SELECT * FROM emp_login WHERE Emp_Email = ? AND Emp_Password = BINARY ?";
@@ -114,6 +129,7 @@ function prepareAndExecute($conn, $sql, $params)
                     $result = $stmt->get_result();
 
                     if ($result->num_rows > 0) {
+                        session_regenerate_id(true); // Prevent session fixation
                         $_SESSION['usermail'] = $email;
                         header("Location: admin/admin.php");
                         exit();
@@ -123,6 +139,7 @@ function prepareAndExecute($conn, $sql, $params)
                 }
                 ?>
                 <form class="employee_login authsection" id="employeelogin" action="" method="POST">
+                    <?php echo getCSRFField(); ?>
                     <div class="form-floating">
                         <input type="email" class="form-control" name="Emp_Email" placeholder=" ">
                         <label for="floatingInput">Email</label>
@@ -138,6 +155,11 @@ function prepareAndExecute($conn, $sql, $params)
             <!-- Sign Up -->
             <?php
             if (isset($_POST['user_signup_submit'])) {
+                // CSRF validation for signup
+                if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+                    die("CSRF token validation failed");
+                }
+
                 $username = $_POST['Username'];
                 $email = $_POST['Email'];
                 $password = $_POST['Password'];
@@ -174,6 +196,7 @@ function prepareAndExecute($conn, $sql, $params)
             <div id="sign_up">
                 <h2>Sign Up</h2>
                 <form class="user_signup" id="usersignup" action="" method="POST">
+                    <?php echo getCSRFField(); ?>
                     <div class="form-floating">
                         <input type="text" class="form-control" name="Username" placeholder=" ">
                         <label for="Username">Username</label>

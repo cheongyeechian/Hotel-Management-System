@@ -1,7 +1,9 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/security_headers.php';
+require_once __DIR__ . '/../includes/session_config.php';
+startSecureSession();
 include '../config.php';
-
+require_once __DIR__ . '/../includes/csrf.php';
 ?>
 
 <!DOCTYPE html>
@@ -98,6 +100,7 @@ include '../config.php';
                 </div>
             </div>
             <div class="footer">
+                <?php echo getCSRFField(); ?>
                 <button class="btn btn-success" name="guestdetailsubmit">Submit</button>
             </div>
         </form>
@@ -200,8 +203,13 @@ include '../config.php';
         <!-- room availablity end-->
 
         <!-- ==== room book php ====-->
-        <?php       
+        <?php
             if (isset($_POST['guestdetailsubmit'])) {
+                // CSRF validation for admin booking form
+                if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+                    die("CSRF token validation failed");
+                }
+
                 $Name = $_POST['Name'];
                 $Email = $_POST['Email'];
                 $Country = $_POST['Country'];

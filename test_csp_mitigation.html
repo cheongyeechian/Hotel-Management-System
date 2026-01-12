@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CSP Mitigation Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .warning {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Content Security Policy (CSP) Mitigation Tests</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Verify CSP Header</h2>
+        <p><strong>Instructions:</strong></p>
+        <ol>
+            <li>Open browser DevTools (F12)</li>
+            <li>Go to Network tab</li>
+            <li>Visit: <code>http://localhost:8080/Hotel-Management-System/admin/room_booking.php?search=test</code></li>
+            <li>Click on the request in Network tab</li>
+            <li>Check Response Headers</li>
+        </ol>
+        <p><strong>Expected:</strong> <span class="success">Content-Security-Policy header should be present</span></p>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 2: Block External Malicious Script</h2>
+        <p><strong>Test URL:</strong></p>
+        <p><code>http://localhost:8080/Hotel-Management-System/admin/room_booking.php?search=&lt;script src="https://evil.com/malware.js"&gt;&lt;/script&gt;</code></p>
+        <p><strong>Instructions:</strong></p>
+        <ol>
+            <li>Open browser DevTools Console (F12)</li>
+            <li>Visit the test URL above</li>
+            <li>Check console for CSP violation messages</li>
+        </ol>
+        <p><strong>Expected:</strong> <span class="success">CSP should block external scripts</span></p>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 3: Replay XSS Attack (Should be Escaped)</h2>
+        <p><strong>Test URL:</strong></p>
+        <p><code>http://localhost:8080/Hotel-Management-System/admin/room_booking.php?search=&lt;script&gt;alert('XSS')&lt;/script&gt;</code></p>
+        <p><strong>Instructions:</strong></p>
+        <ol>
+            <li>Visit the test URL above</li>
+            <li>View page source (Right-click → View Page Source)</li>
+            <li>Search for the search term</li>
+        </ol>
+        <p><strong>Expected:</strong> <span class="success">Script tags should be escaped as &lt;script&gt; (no alert should pop up)</span></p>
+        <p><strong>Result:</strong> <code>htmlspecialchars()</code> escaped the input</p>
+        <p><strong>Output:</strong> <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code></p>
+    </div>
+    
+    <div class="test-section">
+        <h2>Quick Test Links</h2>
+        <p>
+            <a href="http://localhost:8080/Hotel-Management-System/admin/room_booking.php?search=test" target="_blank">
+                Test 1: Normal Search
+            </a>
+        </p>
+        <p>
+            <a href="http://localhost:8080/Hotel-Management-System/admin/room_booking.php?search=%3Cscript%3Ealert('XSS')%3C/script%3E" target="_blank">
+                Test 3: XSS Attack (Should be Escaped)
+            </a>
+        </p>
+    </div>
+</body>
+</html>
+
+

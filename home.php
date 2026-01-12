@@ -1,15 +1,13 @@
 <?php
-
+require_once __DIR__ . '/includes/session_config.php';
+startSecureSession();
 include 'config.php';
-session_start();
+require_once __DIR__ . '/includes/csrf.php';
 
 // page redirect
-$usermail="";
-$usermail=$_SESSION['usermail'];
-if($usermail == true){
-
-}else{
-  header("location: index.php");
+if(!isset($_SESSION['usermail']) || empty($_SESSION['usermail'])){
+    header("Location: index.php");
+    exit();
 }
 
 ?>
@@ -149,13 +147,19 @@ if($usermail == true){
                 </div>
             </div>
             <div class="footer">
+                <?php echo getCSRFField(); ?>
                 <button class="btn btn-success" name="guestdetailsubmit">Submit</button>
             </div>
         </form>
 
         <!-- ==== room book php ====-->
-        <?php       
+        <?php
             if (isset($_POST['guestdetailsubmit'])) {
+                // CSRF validation for public booking form
+                if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+                    die("CSRF token validation failed");
+                }
+
                 $Name = $_POST['Name'];
                 $Email = $_POST['Email'];
                 $Country = $_POST['Country'];
@@ -179,20 +183,19 @@ if($usermail == true){
                     $sql = "INSERT INTO roombook(Name,Email,Country,Phone,RoomType,Bed,NoofRoom,Meal,cin,cout,stat,nodays) VALUES ('$Name','$Email','$Country','$Phone','$RoomType','$Bed','$NoofRoom','$Meal','$cin','$cout','$sta',datediff('$cout','$cin'))";
                     $result = mysqli_query($conn, $sql);
 
-                    
-                        if ($result) {
-                            echo "<script>swal({
-                                title: 'Reservation successful',
-                                icon: 'success',
+                    if ($result) {
+                        echo "<script>swal({
+                            title: 'Reservation successful',
+                            icon: 'success',
+                        });
+                    </script>";
+                    } else {
+                        echo "<script>swal({
+                                title: 'Something went wrong',
+                                icon: 'error',
                             });
-                        </script>";
-                        } else {
-                            echo "<script>swal({
-                                    title: 'Something went wrong',
-                                    icon: 'error',
-                                });
-                        </script>";
-                        }
+                    </script>";
+                    }
                 }
             }
             ?>

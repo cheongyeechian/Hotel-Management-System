@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>External Site CSRF/Cookie Test</title>
+</head>
+<body>
+  <h2>External Site - Cross-Site Cookie Test</h2>
+  <!-- This simulates an attacker-controlled site sending a POST to the hotel system -->
+  <form action="http://localhost:8080/Hotel-Management-System/admin/roombook.php" method="POST">
+    <input type="hidden" name="Name" value="CookieTest">
+    <input type="hidden" name="Email" value="cookie@test.com">
+    <input type="hidden" name="Country" value="India">
+    <input type="hidden" name="Phone" value="1111111111">
+    <input type="hidden" name="RoomType" value="Guest House">
+    <input type="hidden" name="Bed" value="Double">
+    <input type="hidden" name="NoofRoom" value="1">
+    <input type="hidden" name="Meal" value="Room only">
+    <input type="hidden" name="cin" value="2025-02-10">
+    <input type="hidden" name="cout" value="2025-02-11">
+    <input type="hidden" name="guestdetailsubmit" value="1">
+    <button type="submit">Submit from External Site</button>
+  </form>
+</body>
+</html>

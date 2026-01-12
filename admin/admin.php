@@ -1,15 +1,13 @@
 <?php
-
+require_once __DIR__ . '/../includes/security_headers.php';
+require_once __DIR__ . '/../includes/session_config.php';
+startSecureSession();
 include '../config.php';
-session_start();
 
 // page redirect
-$usermail="";
-$usermail=$_SESSION['usermail'];
-if($usermail == true){
-
-}else{
-  header("location: http://localhost/hotelmanage_system/index.php");
+if(!isset($_SESSION['usermail']) || empty($_SESSION['usermail'])){
+    header("Location: ../index.php");
+    exit();
 }
 
 ?>
